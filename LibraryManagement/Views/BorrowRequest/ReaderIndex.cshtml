@@ -1,0 +1,59 @@
+﻿@model IEnumerable<LibraryManagement.Models.BorrowRequest>
+
+<div class="container mt-4">
+    <h3 class="fw-bold text-primary mb-3">Danh sách yêu cầu mượn sách</h3>
+
+    <table class="table table-bordered table-hover shadow-sm">
+        <thead class="table-info text-center">
+            <tr>
+                <th>#</th>
+                <th>Ngày gửi</th>
+                <th>Sách yêu cầu</th>
+                <th>Ghi chú</th>
+                <th>Trạng thái</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int i = 1;
+                if (Model != null && Model.Any())
+                {
+                    foreach (var r in Model)
+                    {
+                        <tr>
+                            <td class="text-center">@(i++)</td>
+                            <td class="text-center">@r.RequestDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-center">
+                                @foreach (var d in r.BorrowRequestDetails)
+                                {
+                                    <div>- @d.Book.Title</div>
+                                }
+                            </td>
+                            <td class="text-center">@(string.IsNullOrEmpty(r.Note) ? "-" : r.Note)</td>
+                            <td class="text-center">
+                                @if (r.Status == "Pending")
+                                {
+                                    <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                                }
+                                else if (r.Status == "Approve")
+                                {
+                                    <span class="badge bg-success">Đã duyệt</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Từ chối</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Chưa có yêu cầu nào được gửi.</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,89 @@
+﻿@{
+    ViewData["Title"] = "Tạo phiếu vi phạm";
+}
+
+<h3 class="text-danger fw-bold mb-3">Tạo phiếu vi phạm</h3>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Độc giả</label>
+        <select id="readerSelect" name="ReaderID" class="form-select" asp-items="ViewBag.Readers">
+            <option value="">-- Chọn độc giả --</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Sách vi phạm</label>
+        <div id="bookList" class="border rounded p-3" style="max-height: 250px; overflow-y: auto;">
+            <p class="text-muted">Chọn độc giả trước để hiển thị sách họ đã mượn...</p>
+        </div>
+    </div>
+
+    <div id="violationDetailsContainer"></div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Ghi chú</label>
+        <textarea name="Note" class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success">Lưu phiếu</button>
+</form>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // Khi chọn độc giả → load sách đã mượn
+        $("#readerSelect").change(function () {
+            const readerId = $(this).val();
+            const container = $("#bookList");
+            container.empty();
+
+            if (!readerId) {
+                container.html("<p class='text-muted'>Chọn độc giả trước để hiển thị sách họ đã mượn...</p>");
+                return;
+            }
+
+            $.get(`/api/ViolationApi/GetBorrowedBooks?readerId=${readerId}`, function (books) {
+                if (books.length === 0) {
+                    container.html("<p class='text-danger'>Độc giả này chưa mượn sách nào.</p>");
+                    return;
+                }
+
+                books.forEach(b => {
+                    container.append(`
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input book-checkbox" name="selectedBooks" value="${b.bookID}" />
+                            <label class="form-check-label">${b.title}</label>
+                        </div>
+                    `);
+                });
+            });
+        });
+
+        $(document).on("change", ".book-checkbox", function () {
+            const container = $("#violationDetailsContainer");
+            container.empty();
+
+            $(".book-checkbox:checked").each(function () {
+                const bookId = $(this).val();
+                const title = $(this).next("label").text();
+                container.append(`
+                    <div class="border p-3 mb-2 rounded bg-light">
+                        <strong>${title}</strong>
+                        <input type="hidden" name="selectedBooks" value="${bookId}" />
+                        <div class="mb-2">
+                            <label>Mô tả vi phạm:</label>
+                            <input type="text" name="descriptions" class="form-control" required />
+                        </div>
+                        <div class="mb-2">
+                            <label>Tiền phạt:</label>
+                            <input type="number" name="fines" class="form-control" min="0" step="1000" required />
+                        </div>
+                    </div>
+                `);
+            });
+        });
+    </script>
+}

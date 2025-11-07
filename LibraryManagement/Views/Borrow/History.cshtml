@@ -1,0 +1,46 @@
+﻿@model IEnumerable<LibraryManagement.Models.Borrow>
+@{
+    ViewData["Title"] = "Lịch sử mượn sách";
+}
+
+<div class="container mt-4">
+    <h3 class="text-primary fw-bold mb-3">Lịch sử mượn sách của bạn</h3>
+
+    <table class="table table-bordered table-hover align-middle shadow-sm">
+        <thead class="table-primary text-center">
+            <tr>
+                <th>#</th>
+                <th>Ngày mượn</th>
+                <th>Hạn trả</th>
+                <th>Trạng thái</th>
+                <th>Chi tiết</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int i = 1;
+            }
+            @foreach (var b in Model)
+            {
+                var rowClass = b.Status == "Quá hạn" ? "table-danger" :
+                b.Status == "Đang mượn" ? "table-warning" : "table-success";
+                <tr class="@rowClass">
+                    <td class="text-center">@i</td>
+                    <td class="text-center">@b.BorrowDate.ToString("dd/MM/yyyy")</td>
+                    <td class="text-center">@b.ReturnDate?.ToString("dd/MM/yyyy")</td>
+                    <td class="text-center">@b.Status</td>
+                    <td class="text-center">
+                        @foreach (var d in b.BorrowDetails)
+                        {
+                            <div><strong>@d.Book.Title</strong> (@d.Quantity)</div>
+                        }
+                        <a asp-action="Details" asp-route-id="@b.BorrowID" class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-eye"></i> Xem
+                        </a>
+                    </td>
+                </tr>
+                i++;
+            }
+        </tbody>
+    </table>
+</div>

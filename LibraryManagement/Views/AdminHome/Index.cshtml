@@ -1,0 +1,106 @@
+﻿@using System.Text.Json
+@{
+    ViewData["Title"] = "Thống kê tổng quan";
+    var labels = JsonSerializer.Serialize(ViewBag.MonthlyLabels);
+    var counts = JsonSerializer.Serialize(ViewBag.MonthlyCounts);
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-4 text-primary">Bảng điều khiển quản trị</h2>
+
+    <!-- Tổng quan -->
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-primary border-3">
+                <div class="card-body text-center">
+                    <h5 class="text-primary fw-bold">Tổng số sách</h5>
+                    <h2 class="fw-bolder">@ViewBag.TotalBooks</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-success border-3">
+                <div class="card-body text-center">
+                    <h5 class="text-success fw-bold">Tổng số độc giả</h5>
+                    <h2 class="fw-bolder">@ViewBag.TotalReaders</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-info border-3">
+                <div class="card-body text-center">
+                    <h5 class="text-info fw-bold">Tổng phiếu mượn</h5>
+                    <h2 class="fw-bolder">@ViewBag.TotalBorrows</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-danger border-3">
+                <div class="card-body text-center">
+                    <h5 class="text-danger fw-bold">Phiếu vi phạm</h5>
+                    <h2 class="fw-bolder">@ViewBag.TotalViolations</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông tin chi tiết -->
+    <div class="row mt-4 g-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="fw-bold text-secondary">Sách mượn trong tháng</h5>
+                    <h1 class="fw-bolder text-primary">@ViewBag.BorrowInMonth</h1>
+                    <p class="text-muted">(Tháng @DateTime.Now.Month / @DateTime.Now.Year)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="fw-bold text-secondary">Vi phạm chưa xử lý</h5>
+                    <h1 class="fw-bolder text-danger">@ViewBag.UnprocessedViolations</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Biểu đồ -->
+    <div class="card mt-5 shadow-sm border-0">
+        <div class="card-body">
+            <h5 class="fw-bold text-center text-primary mb-4">Biểu đồ số phiếu mượn sách theo tháng</h5>
+            <canvas id="borrowChart" height="120"></canvas>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById("borrowChart");
+        const borrowChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(labels),
+                datasets: [{
+                    label: "Số lượt mượn",
+                    data: @Html.Raw(counts),
+                    borderColor: "#007bff",
+                    backgroundColor: "rgba(0,123,255,0.1)",
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                }
+            }
+        });
+    </script>
+}

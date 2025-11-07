@@ -1,0 +1,40 @@
+﻿@{
+    ViewData["Title"] = "Tạo phiếu mượn";
+}
+
+<div class="container mt-4">
+    <h3 class="text-primary fw-bold mb-3">Tạo phiếu mượn sách</h3>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Độc giả</label>
+            <select name="ReaderID" class="form-select" asp-items="ViewBag.Readers"></select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Chọn sách muốn mượn</label>
+            <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                @foreach (var b in ViewBag.Books)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="selectedBooks" value="@b.BookID" id="book_@b.BookID" />
+                        <label class="form-check-label" for="book_@b.BookID">
+                            <strong>@b.Title</strong>
+                            <span class="text-muted">(@b.Quantity còn lại)</span>
+                        </label>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Ngày trả dự kiến</label>
+            <input type="date" name="ReturnDate" class="form-control" required />
+        </div>
+
+        <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Lưu phiếu</button>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    </form>
+</div>

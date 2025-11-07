@@ -1,0 +1,133 @@
+﻿@{
+    ViewData["Title"] = "Quản lý độc giả";
+}
+
+<div class="container mt-4">
+    <h3 class="text-primary fw-bold mb-3">Quản lý độc giả</h3>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <input type="text" id="searchBox" class="form-control w-25" placeholder="Tìm theo tên, email, tài khoản..." />
+        <button class="btn btn-outline-primary" id="btnSearch"><i class="bi bi-search"></i> Tìm kiếm</button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle shadow-sm" id="readerTable">
+            <thead class="table-primary text-center">
+                <tr>
+                    <th>STT</th>
+                    <th>Ảnh đại diện</th>
+                    <th>Họ tên</th>
+                    <th>Email</th>
+                    <th>SĐT</th>
+                    <th>Tài khoản</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="readerBody">
+                <tr><td colspan="8" class="text-center text-muted">Đang tải dữ liệu...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav>
+        <ul class="pagination justify-content-center" id="pagination"></ul>
+    </nav>
+</div>
+
+@section Scripts {
+    <script>
+        let currentPage = 1;
+        const pageSize = 10;
+
+        function loadReaders(page = 1) {
+            const search = $("#searchBox").val();
+
+            $.get(`/Reader/GetReaders?search=${search}&page=${page}&pageSize=${pageSize}`, function (res) {
+                const tbody = $("#readerBody");
+                tbody.empty();
+
+                if (res.data.length === 0) {
+                    tbody.append(`<tr><td colspan="8" class="text-center text-muted">Không có dữ liệu</td></tr>`);
+                    $("#pagination").empty();
+                    return;
+                }
+
+                res.data.forEach((r, index) => {
+                    const statusBadge = r.isActive
+                        ? `<span class="badge bg-success" id="status-${r.readerID}">Đang hoạt động</span>`
+                        : `<span class="badge bg-secondary" id="status-${r.readerID}">Vô hiệu hóa</span>`;
+
+                    tbody.append(`
+                        <tr id="row-${r.readerID}">
+                            <td class="text-center">${(page - 1) * pageSize + index + 1}</td>
+                            <td class="text-center">
+                                <img src="${r.avatar ? r.avatar : '~/uploads/avatars/default-avatar.png'}"
+                                     width="50" height="50" class="rounded-circle border" style="object-fit:cover;" />
+                            </td>
+                            <td class="text-center">${r.fullName}</td>
+                            <td class="text-center">${r.email ?? ""}</td>
+                            <td class="text-center">${r.phone ?? ''}</td>
+                            <td class="text-center">${r.username}</td>
+                            <td class="text-center">${statusBadge}</td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-warning me-1" onclick="toggleStatus(${r.readerID})">
+                                    <i class="bi bi-person-x"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteReader(${r.readerID})">
+                                    Xóa
+                                </button>
+                            </td>
+                        </tr>
+                    `);
+                });
+
+                // Phân trang
+                const pag = $("#pagination");
+                pag.empty();
+                for (let i = 1; i <= res.totalPages; i++) {
+                    pag.append(`
+                        <li class="page-item ${i === res.page ? "active" : ""}">
+                            <a class="page-link" href="javascript:void(0)" onclick="loadReaders(${i})">${i}</a>
+                        </li>
+                    `);
+                }
+            });
+        }
+
+        // Sự kiện tìm kiếm
+        $("#btnSearch").click(() => loadReaders(1));
+        $("#searchBox").keypress(e => { if (e.which === 13) loadReaders(1); });
+
+        // Toggle trạng thái
+        function toggleStatus(id) {
+            if (!confirm("Thay đổi trạng thái độc giả này?")) return;
+            $.post("/Reader/ToggleStatus", { id }, res => {
+                if (res.success) {
+                    const badge = $("#status-" + id);
+                    if (res.status === "Đang hoạt động") {
+                        badge.removeClass("bg-secondary").addClass("bg-success").text("Đang hoạt động");
+                    } else {
+                        badge.removeClass("bg-success").addClass("bg-secondary").text("Vô hiệu hóa");
+                    }
+                } else {
+                    alert(res.message);
+                }
+            });
+        }
+
+        // Xóa độc giả
+        function deleteReader(id) {
+            if (!confirm("Xóa độc giả này? Hành động này không thể hoàn tác!")) return;
+            $.post("/Reader/Delete", { id }, res => {
+                if (res.success) {
+                    $("#row-" + id).fadeOut(500, function () { $(this).remove(); });
+                } else {
+                    alert(res.message);
+                }
+            });
+        }
+
+        $(document).ready(() => loadReaders());
+    </script>
+}

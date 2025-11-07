@@ -1,0 +1,69 @@
+﻿@model LibraryManagement.Models.Book
+@{
+    ViewData["Title"] = "Thêm sách mới";
+}
+
+<div class="container mt-4">
+    <h3 class="mb-4 text-primary fw-bold">Thêm sách mới</h3>
+
+    <form asp-action="Create" asp-controller="Book" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label fw-bold">Tên sách</label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Nhà xuất bản</label>
+                    <select asp-for="PublisherID" asp-items="ViewBag.Publishers" class="form-select"></select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Kệ sách</label>
+                    <select asp-for="ShelfID" asp-items="ViewBag.Shelves" class="form-select"></select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PublishYear" class="form-label fw-bold">Năm xuất bản</label>
+                    <input asp-for="PublishYear" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Quantity" class="form-label fw-bold">Số lượng</label>
+                    <input asp-for="Quantity" type="number" class="form-control" />
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Thể loại</label>
+                    <select name="selectedCategories" multiple class="form-select" asp-items="ViewBag.Categories"></select>
+                    <small class="text-muted">Giữ Ctrl để chọn nhiều thể loại</small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tác giả</label>
+                    <select name="selectedAuthors" multiple class="form-select" asp-items="ViewBag.Authors"></select>
+                    <small class="text-muted">Giữ Ctrl để chọn nhiều tác giả</small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Ảnh bìa</label>
+                    <input type="file" name="coverImage" class="form-control" accept="image/*" />
+                </div>
+
+                <div class="text-end">
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Lưu</button>
+                    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

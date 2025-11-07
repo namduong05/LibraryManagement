@@ -1,0 +1,104 @@
+﻿@model LibraryManagement.Models.Book
+@{
+    ViewData["Title"] = "Chi tiết sách";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="row g-0">
+
+            <!-- Ảnh bìa -->
+            <div class="col-md-4 bg-light text-center p-4">
+                <img src="@Url.Content("~" + (Model.CoverImage ?? "/uploads/books/no-cover.png"))"
+                     alt="Bìa sách"
+                     class="rounded shadow-sm mb-3"
+                     style="max-width: 100%; height: 350px; object-fit: cover;" />
+                <h5 class="text-muted mt-2">
+                    @(Model.Quantity > 0 ?
+                                        $"Còn {Model.Quantity} cuốn" :
+                                        "Hết sách")
+                </h5>
+            </div>
+
+            <!-- Thông tin -->
+            <div class="col-md-8">
+                <div class="card-body p-4">
+                    <h3 class="fw-bold text-primary mb-3">@Model.Title</h3>
+
+                    <div class="mb-2">
+                        <i class="bi bi-pen"></i>
+                        <strong>Tác giả:</strong>
+                        @if (Model.Book_Authors?.Any() == true)
+                        {
+                            @string.Join(", ", Model.Book_Authors.Select(a => a.Author.AuthorName))
+                        }
+                        else
+                        {
+                            <span class="text-muted">Chưa cập nhật</span>
+                        }
+                    </div>
+
+                    <div class="mb-2">
+                        <i class="bi bi-tags"></i>
+                        <strong>Thể loại:</strong>
+                        @if (Model.Book_Categories?.Any() == true)
+                        {
+                            @string.Join(", ", Model.Book_Categories.Select(c => c.Category.CategoryName))
+                        }
+                        else
+                        {
+                            <span class="text-muted">Chưa cập nhật</span>
+                        }
+                    </div>
+
+                    <div class="mb-2">
+                        <i class="bi bi-building"></i>
+                        <strong>Nhà xuất bản:</strong>
+                        @(Model.Publisher?.PublisherName ?? "Chưa cập nhật")
+                    </div>
+
+                    <div class="mb-2">
+                        <i class="bi bi-calendar-event"></i>
+                        <strong>Năm xuất bản:</strong> @Model.PublishYear
+                    </div>
+
+                    <div class="mb-2">
+                        <i class="bi bi-inboxes"></i>
+                        <strong>Vị trí kệ:</strong> @(Model.Shelf?.ShelfName ?? "Chưa cập nhật")
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <a asp-action="Index" class="btn btn-secondary">
+                             Quay lại danh sách
+                        </a>
+
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+                        {
+                            <div>
+                                <a asp-action="Edit" asp-route-id="@Model.BookID" class="btn btn-outline-primary me-2">
+                                    <i class="bi bi-pencil-square"></i> Sửa
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@Model.BookID" class="btn btn-outline-danger">
+                                    <i class="bi bi-trash3"></i> Xóa
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .card {
+            overflow: hidden;
+        }
+        .card-body i {
+            color: #0d6efd;
+        }
+    </style>
+}

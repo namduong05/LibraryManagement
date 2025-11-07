@@ -1,0 +1,53 @@
+﻿@model LibraryManagement.Models.Book
+
+@{
+    ViewData["Title"] = "Xóa sách";
+}
+
+<div class="container mt-5 col-md-6">
+    <div class="card shadow p-4">
+        <h4 class="text-danger text-center mb-3">Xác nhận xóa sách</h4>
+        <hr />
+
+        <div class="text-center mb-3">
+            @if (!string.IsNullOrEmpty(Model.CoverImage))
+            {
+                <img src="@Model.CoverImage" width="100" height="140" style="object-fit:cover" class="rounded border" />
+            }
+            else
+            {
+                <img src="/uploads/books/no-cover.png" width="100" height="140" class="rounded border" />
+            }
+        </div>
+
+        <dl class="row">
+            <dt class="col-sm-4">Tên sách</dt>
+            <dd class="col-sm-8">@Model.Title</dd>
+
+            <dt class="col-sm-4">Nhà xuất bản</dt>
+            <dd class="col-sm-8">@Model.Publisher?.PublisherName</dd>
+
+            <dt class="col-sm-4">Kệ</dt>
+            <dd class="col-sm-8">@Model.Shelf?.ShelfName</dd>
+
+            <dt class="col-sm-4">Năm XB</dt>
+            <dd class="col-sm-8">@Model.PublishYear</dd>
+
+            <dt class="col-sm-4">Số lượng</dt>
+            <dd class="col-sm-8">@Model.Quantity</dd>
+        </dl>
+
+        <div class="alert alert-warning text-center">
+            <strong>Bạn có chắc muốn xóa sách này không?</strong><br />
+            Hành động này không thể hoàn tác.
+        </div>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="BookID" />
+            <div class="text-center">
+                <button type="submit" class="btn btn-danger">Xóa</button>
+                <a asp-action="Index" class="btn btn-secondary ms-2">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

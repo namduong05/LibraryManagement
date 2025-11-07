@@ -1,0 +1,111 @@
+﻿@model IEnumerable<LibraryManagement.Models.Book>
+
+@{
+    ViewData["Title"] = "Trang chủ";
+    var isLoggedIn = User?.Identity?.IsAuthenticated ?? false;
+}
+
+<!-- Banner -->
+<section class="hero text-center text-light d-flex align-items-center justify-content-center"
+         style="height: 400px;">
+    <div>
+        <h1 class="display-5 fw-bold mb-3">Thư viện Cầu Giấy</h1>
+        <p class="lead mb-4">Khám phá, đọc và mượn hàng ngàn đầu sách yêu thích của bạn chỉ với vài cú click!</p>
+        <a href="/Book/Index" class="btn btn-light btn-lg px-4">Xem tất cả sách</a>
+    </div>
+</section>
+
+<!-- Giới thiệu -->
+<section class="container mt-5 mb-5">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <img src="uploads/images/library.jpg" alt="Library" class="img-fluid rounded shadow-sm" />
+        </div>
+        <div class="col-md-6">
+            <h2 class="fw-bold mb-3">Về thư viện</h2>
+            <p class="text-muted">
+                Hệ thống quản lý thư viện được xây dựng với mục tiêu mang đến trải nghiệm nhanh chóng,
+                tiện lợi cho độc giả và quản trị viên.
+                Từ việc xem sách, đăng ký mượn, đến theo dõi lịch sử — tất cả đều trong tầm tay bạn!
+            </p>
+            <ul class="list-unstyled">
+                <li>✅ Quản lý mượn - trả sách dễ dàng</li>
+                <li>✅ Tìm kiếm, phân loại, lọc theo thể loại</li>
+                <li>✅ Giao diện hiện đại, thân thiện</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- Sách nổi bật -->
+<section class="container mt-5 mb-5">
+    <h3 class="text-center fw-bold mb-4 text-primary">Sách mới / nổi bật</h3>
+    <div class="row">
+        @foreach (var book in Model)
+        {
+            <div class="col-md-3 mb-4 col-sm-6">
+                <div class="card h-100 shadow-sm border-0">
+                    <img src="@book.CoverImage" class="card-img-top" style="height: 220px; object-fit: cover;" />
+                    <div class="card-body d-flex flex-column">
+                        <h6 class="card-title text-truncate">@book.Title</h6>
+                        <p class="text-muted small mb-3">@book.Publisher?.PublisherName</p>
+                        @if (!isLoggedIn)
+                        {
+                            <a href="/Account/Login" class="btn btn-outline-secondary btn-sm mt-auto">Đăng nhập để xem</a>
+                        }
+                        else
+                        {
+                            <a href="/Book/Details/@book.BookID" class="btn btn-outline-primary btn-sm mt-auto">Xem chi tiết</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="text-center mt-3">
+        <a href="/Book/Index" class="btn btn-outline-secondary px-4">Xem thêm sách →</a>
+    </div>
+</section>
+
+<!-- Liên hệ -->
+<section class="bg-light py-5 mt-5">
+    <div class="container text-center">
+        <h4 class="fw-bold mb-3">📞 Liên hệ với chúng tôi</h4>
+        <p class="text-muted mb-4">Mọi thắc mắc xin gửi về: <strong>library@university.edu.vn</strong></p>
+        @if (!isLoggedIn)
+        {
+            <a href="/Account/Login" class="btn btn-primary px-4">Đăng nhập hệ thống</a>
+        }
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .hero {
+            background-image: url('uploads/images/banner-books.jpg');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+            .hero::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.55);
+            }
+
+            .hero > div {
+                position: relative;
+                z-index: 2;
+            }
+
+        .card:hover {
+            transform: translateY(-5px);
+            transition: 0.3s ease;
+        }
+    </style>
+}

@@ -1,0 +1,138 @@
+﻿@{
+    ViewData["Title"] = "Quản lý phiếu vi phạm";
+}
+@if (ViewData["Success"] != null)
+{
+    <div class="alert alert-success text-center fw-bold">
+        @ViewData["Success"]
+    </div>
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-danger"> Quản lý phiếu vi phạm</h3>
+        <a asp-action="Create" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Tạo phiếu mới
+        </a>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <input id="searchBox" class="form-control" placeholder="🔍 Tìm theo tên độc giả hoặc ghi chú..." />
+        </div>
+        <div class="col-md-3">
+            <select id="filterStatus" class="form-select">
+                <option value="">-- Trạng thái --</option>
+                <option value="Chưa xử lý">Chưa xử lý</option>
+                <option value="Đã xử lý">Đã xử lý</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button id="btnSearch" class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> Tìm kiếm
+            </button>
+        </div>
+    </div>
+
+    <table class="table table-bordered table-hover align-middle shadow-sm">
+        <thead class="table-danger text-center">
+            <tr>
+                <th>STT</th>
+                <th>Độc giả</th>
+                <th>Ngày lập</th>
+                <th>Tổng phạt</th>
+                <th>Chi tiết</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody id="violationTableBody">
+            <tr><td colspan="7" class="text-center text-muted">Đang tải dữ liệu...</td></tr>
+        </tbody>
+    </table>
+
+    <nav>
+        <ul class="pagination justify-content-center" id="pagination"></ul>
+    </nav>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        let currentPage = 1;
+
+        function loadViolations(page = 1) {
+            const search = $("#searchBox").val();
+            const status = $("#filterStatus").val();
+
+            $.get(`/api/ViolationApi?search=${search}&status=${status}&page=${page}`, function (res) {
+                const tbody = $("#violationTableBody");
+                tbody.empty();
+
+                if (res.data.length === 0) {
+                    tbody.append(`<tr><td colspan="7" class="text-center text-muted">Không có phiếu nào</td></tr>`);
+                    $("#pagination").empty();
+                    return;
+                }
+
+                let index = (res.page - 1) * 10 + 1;
+                res.data.forEach(v => {
+                    let detailHtml = v.details.map(d => `
+                        <div><strong>${d.title}</strong> – ${d.description}
+                        (<span class="text-danger fw-bold">${d.fineAmount.toLocaleString()} ₫</span>)</div>
+                    `).join("");
+
+                    tbody.append(`
+                        <tr>
+                            <td class="text-center">${index++}</td>
+                            <td>${v.reader}</td>
+                            <td>${new Date(v.violationDate).toLocaleDateString("vi-VN")}</td>
+                            <td class="text-danger fw-bold text-center">${v.totalFine.toLocaleString()} ₫</td>
+                            <td>${detailHtml}</td>
+                            <td class="text-center">
+                                <span class="badge ${v.status === "Đã xử lý" ? "bg-success" : "bg-warning text-dark"}">${v.status}</span>
+                            </td>
+                            <td class="text-center">
+                                ${v.status === "Chưa xử lý" ?
+                                    `<button class="btn btn-sm btn-primary btn-process" data-id="${v.violationID}">
+                                        <i class="bi bi-check2-circle"></i> Xử lý
+                                    </button>` :
+                                    `<span class="text-muted fst-italic">Đã xong</span>`}
+                            </td>
+                        </tr>
+                    `);
+                });
+
+                // Pagination
+                const pag = $("#pagination");
+                pag.empty();
+                for (let i = 1; i <= res.totalPages; i++) {
+                    pag.append(`
+                        <li class="page-item ${i === res.page ? "active" : ""}">
+                            <a class="page-link" href="javascript:void(0)" onclick="loadViolations(${i})">${i}</a>
+                        </li>
+                    `);
+                }
+
+                // Re-bind process buttons
+                $(".btn-process").click(function () {
+                    const id = $(this).data("id");
+                    if (confirm("Xác nhận đã xử lý phiếu vi phạm này?")) {
+                        $.post(`/api/ViolationApi/MarkAsResolved?id=${id}`, function (r) {
+                            if (r.success) {
+                                alert("✅ Đã xử lý thành công!");
+                                loadViolations(page);
+                            } else alert("❌ " + r.message);
+                        });
+                    }
+                });
+            });
+        }
+
+        $("#btnSearch").click(() => loadViolations(1));
+        $("#filterStatus").change(() => loadViolations(1));
+        $("#searchBox").keypress(e => { if (e.which === 13) loadViolations(1); });
+
+        $(document).ready(() => loadViolations());
+    </script>
+}

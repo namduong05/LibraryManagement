@@ -1,0 +1,79 @@
+﻿@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height:90vh;">
+    <div class="card shadow-lg p-4" style="width:450px; border-radius:1rem;">
+        <div class="text-center mb-4">
+            <h3 class="text-primary fw-bold">Đăng ký tài khoản</h3>
+            <p class="text-muted mb-0">Tạo tài khoản mới để mượn sách</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger text-center py-2">@ViewBag.Error</div>
+        }
+
+        @if (ViewBag.Success != null)
+        {
+            <div class="alert alert-success text-center py-2">@ViewBag.Success</div>
+        }
+
+        <form asp-action="Register" method="post">
+            <div class="mb-3">
+                <label class="form-label fw-bold"><i class="bi bi-person"></i> Tên đăng nhập</label>
+                <input type="text" name="username" class="form-control" placeholder="Nhập tên đăng nhập..." required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold"><i class="bi bi-person"></i> Họ và tên</label>
+                <input type="text" name="fullname" class="form-control" placeholder="Nhập họ tên..." required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold"><i class="bi bi-person"></i> Email</label>
+                <input type="text" name="email" class="form-control" placeholder="Nhập email..." required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold"><i class="bi bi-lock-fill"></i> Mật khẩu</label>
+                <input type="password" name="password" id="password" class="form-control" placeholder="Nhập mật khẩu..." required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold"><i class="bi bi-lock"></i> Nhập lại mật khẩu</label>
+                <input type="password" name="confirmPassword" id="confirmPassword" class="form-control" placeholder="Nhập lại mật khẩu..." required />
+                <small id="passwordMatchMsg" class="text-danger d-none">Mật khẩu nhập lại không khớp</small>
+            </div>
+
+            <div class="d-grid mb-3">
+                <button type="submit" id="btnRegister" class="btn btn-success fw-bold">Đăng ký</button>
+            </div>
+
+            <div class="text-center">
+                <span class="text-muted">Đã có tài khoản?</span>
+                <a asp-action="Login" class="text-decoration-none">Đăng nhập</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const pass = document.getElementById('password');
+        const confirm = document.getElementById('confirmPassword');
+        const msg = document.getElementById('passwordMatchMsg');
+        const btn = document.getElementById('btnRegister');
+
+        confirm.addEventListener('input', function () {
+            if (pass.value !== confirm.value) {
+                msg.classList.remove('d-none');
+                btn.disabled = true;
+            } else {
+                msg.classList.add('d-none');
+                btn.disabled = false;
+            }
+        });
+    </script>
+}
